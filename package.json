@@ -1,0 +1,41 @@
+{
+  "name": "playwright-docker-testing",
+  "version": "1.0.0",
+  "description": "Playwright testing with Docker and remote browser execution",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui --ui-host=0.0.0.0 --ui-port=9323",
+    "test:debug": "playwright test --debug",
+    "test:remote": "PW_TEST_CONNECT_WS_ENDPOINT=ws://playwright-server:3000/ playwright test",
+    "codegen": "playwright codegen",
+    "codegen:remote": "PW_TEST_CONNECT_WS_ENDPOINT=ws://playwright-server:3000/ playwright codegen",
+    "codegen:webapp": "playwright codegen http://test-webapp:3000",
+    "show-report": "playwright show-report",
+    "install:browsers": "playwright install",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:ui": "docker compose --profile ui up -d playwright-ui",
+    "docker:exec": "docker exec -it playwright-app bash",
+    "docker:test": "docker exec playwright-app npm run test:remote",
+    "docker:codegen": "docker exec -it playwright-app npm run codegen:remote"
+  },
+  "keywords": [
+    "playwright",
+    "docker",
+    "testing",
+    "e2e",
+    "codegen",
+    "remote-browser"
+  ],
+  "author": "Playwright Docker Testing",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.47.0"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  }
+}

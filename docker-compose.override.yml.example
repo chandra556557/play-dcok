@@ -1,0 +1,45 @@
+# Docker Compose Override Example
+# Copy this to docker-compose.override.yml to customize your setup
+
+version: '3.8'
+
+services:
+  # Example: Enable Playwright UI permanently
+  playwright-ui:
+    profiles: []  # Remove profiles to always start with 'docker compose up'
+    
+  # Example: Add VNC server for visual debugging
+  # playwright-server:
+  #   environment:
+  #     - DISPLAY=:99
+  #   ports:
+  #     - "5900:5900"  # VNC port
+  #   volumes:
+  #     - /tmp/.X11-unix:/tmp/.X11-unix:rw
+  
+  # Example: Mount additional test files
+  # playwright-app:
+  #   volumes:
+  #     - ./custom-tests:/app/custom-tests
+  #     - ./config:/app/config
+  
+  # Example: Custom test webapp with different port
+  # custom-webapp:
+  #   build:
+  #     context: ./custom-app
+  #   ports:
+  #     - "8081:3000"
+  #   networks:
+  #     - playwright-network
+  
+  # Example: Add database for testing
+  # test-db:
+  #   image: postgres:15-alpine
+  #   environment:
+  #     POSTGRES_DB: testdb
+  #     POSTGRES_USER: testuser
+  #     POSTGRES_PASSWORD: testpass
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - playwright-network

@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # Playwright Server - Remote browser execution
+  playwright-server:
+    image: mcr.microsoft.com/playwright:v1.47.0-jammy
+    container_name: playwright-server
+    command: npx playwright run-server --port 3000 --host 0.0.0.0
+    ports:
+      - "3000:3000"
+    environment:
+      - DISPLAY=:99
+    networks:
+      - playwright-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Test Application - Your tests and codegen
+  playwright-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    container_name: playwright-app
+    volumes:
+      - ./tests:/app/tests
+      - ./scripts:/app/scripts
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+    environment:
+      - PW_TEST_CONNECT_WS_ENDPOINT=ws://playwright-server:3000/
+      - PLAYWRIGHT_SERVER_URL=ws://playwright-server:3000/
+    depends_on:
+      playwright-server:
+        condition: service_healthy
+    networks:
+      - playwright-network
+    tty: true
+    stdin_open: true
+
+  # Simple web app to test against
+  test-webapp:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: test-webapp
+    ports:
+      - "8080:3000"
+    networks:
+      - playwright-network
+    environment:
+      - NODE_ENV=development
+
+  # Optional: Playwright UI for debugging (runs on demand)
+  playwright-ui:
+    image: mcr.microsoft.com/playwright:v1.47.0-jammy
+    container_name: playwright-ui
+    volumes:
+      - ./tests:/app/tests
+      - ./playwright.config.js:/app/playwright.config.js
+      - ./package.json:/app/package.json
+    ports:
+      - "9323:9323"
+    environment:
+      - PW_TEST_CONNECT_WS_ENDPOINT=ws://playwright-server:3000/
+    command: npx playwright test --ui --ui-host=0.0.0.0 --ui-port=9323
+    depends_on:
+      - playwright-server
+    networks:
+      - playwright-network
+    profiles:
+      - ui
+
+networks:
+  playwright-network:
+    driver: bridge
+
+volumes:
+  playwright-cache:
