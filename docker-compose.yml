@@ -3,13 +3,13 @@ version: '3.8'
 services:
   # Playwright Server - Remote browser execution
   playwright-server:
-    image: mcr.microsoft.com/playwright:v1.47.0-jammy
+    image: mcr.microsoft.com/playwright:v1.55.1-jammy
     container_name: playwright-server
     command: npx playwright run-server --port 3000 --host 0.0.0.0
     ports:
       - "3000:3000"
-    environment:
-      - DISPLAY=:99
+    environment: []
+      # - DISPLAY=:99  # Removed for headless mode
     networks:
       - playwright-network
     healthcheck:
@@ -24,22 +24,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.app
-    container_name: playwright-app
+    ports:
+      - "9325:9325"  # Web codegen interface
+      - "5900:5900"  # VNC server for visual browser access
+      - "6080:6080"  # noVNC web interface
+    environment:
+      - NODE_ENV=development
+      - PLAYWRIGHT_HEADLESS=false
+      - DISPLAY=:99
+      - XVFB_WHD=1920x1080x24
     volumes:
       - ./tests:/app/tests
-      - ./scripts:/app/scripts
       - ./test-results:/app/test-results
       - ./playwright-report:/app/playwright-report
-    environment:
-      - PW_TEST_CONNECT_WS_ENDPOINT=ws://playwright-server:3000/
-      - PLAYWRIGHT_SERVER_URL=ws://playwright-server:3000/
-    depends_on:
-      playwright-server:
-        condition: service_healthy
     networks:
       - playwright-network
-    tty: true
-    stdin_open: true
+    depends_on:
+      - playwright-server
 
   # Simple web app to test against
   test-webapp:
@@ -56,7 +57,7 @@ services:
 
   # Optional: Playwright UI for debugging (runs on demand)
   playwright-ui:
-    image: mcr.microsoft.com/playwright:v1.47.0-jammy
+    image: mcr.microsoft.com/playwright:v1.55.1-jammy
     container_name: playwright-ui
     volumes:
       - ./tests:/app/tests

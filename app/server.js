@@ -388,7 +388,7 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(\`Test Web App running on http://0.0.0.0:\${PORT}\`);
-  console.log(\`Health check: http://0.0.0.0:\${PORT}/health\`);
-  console.log(\`API Health: http://0.0.0.0:\${PORT}/api/health\`);
+  console.log(`Test Web App running on http://0.0.0.0:${PORT}`);
+  console.log(`Health check: http://0.0.0.0:${PORT}/health`);
+  console.log(`API Health: http://0.0.0.0:${PORT}/api/health`);
 });

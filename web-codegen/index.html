@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playwright Remote Codegen</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1e1e1e;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: #2d2d30;
+            padding: 1rem;
+            border-bottom: 1px solid #3e3e42;
+        }
+        
+        .header h1 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        label {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+        
+        input[type="url"] {
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            color: #ffffff;
+            padding: 0.5rem;
+            border-radius: 4px;
+            min-width: 300px;
+        }
+        
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        button:hover {
+            background: #1177bb;
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            min-height: 0;
+        }
+        
+        .browser-panel {
+            flex: 2;
+            background: #252526;
+            border-radius: 8px;
+            border: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .code-panel {
+            flex: 1;
+            background: #252526;
+            border-radius: 8px;
+            border: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            background: #2d2d30;
+            padding: 0.75rem;
+            border-bottom: 1px solid #3e3e42;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+        }
+        
+        .browser-container {
+            flex: 1;
+            position: relative;
+            background: #1e1e1e;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .vnc-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .browser-placeholder {
+            text-align: center;
+            padding: 2rem;
+            color: #cccccc;
+        }
+        
+        .placeholder-content h3 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .placeholder-content p {
+            margin-bottom: 0.5rem;
+            color: #999999;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #2d2d30;
+            border-radius: 6px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffa500;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected {
+            background: #38a169;
+            animation: none;
+        }
+        
+        .status-dot.recording {
+            background: #e53e3e;
+            animation: pulse 1s infinite;
+        }
+        
+        .browser-actions {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #2d2d30;
+            border-radius: 8px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .browser-actions h4 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .action-btn {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .action-btn:hover {
+            background: #1177bb;
+            transform: translateY(-1px);
+        }
+        
+        .action-btn:active {
+            transform: translateY(0);
+        }
+        
+        .interaction-form {
+            background: #1e1e1e;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .interaction-form input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 0.75rem;
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+        
+        .interaction-form button {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .interaction-form button:last-child {
+            background: #e53e3e;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .browser-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .code-container {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .code-output {
+            background: #1e1e1e;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            min-height: 200px;
+            color: #d4d4d4;
+            position: relative;
+        }
+        
+        /* Syntax highlighting for Playwright code */
+        .code-keyword { color: #569cd6; font-weight: bold; }
+        .code-string { color: #ce9178; }
+        .code-comment { color: #6a9955; font-style: italic; }
+        .code-function { color: #dcdcaa; }
+        .code-property { color: #9cdcfe; }
+        .code-operator { color: #d4d4d4; }
+        .code-number { color: #b5cea8; }
+        
+        /* Line numbers */
+        .code-line {
+            display: block;
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .code-line::before {
+            content: attr(data-line);
+            position: absolute;
+            left: 0;
+            width: 30px;
+            color: #858585;
+            text-align: right;
+            font-size: 12px;
+            user-select: none;
+        }
+        
+        .status {
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .status.info {
+            background: #1a365d;
+            border: 1px solid #2b77ad;
+            color: #90cdf4;
+        }
+        
+        .status.success {
+            background: #1a202c;
+            border: 1px solid #38a169;
+            color: #9ae6b4;
+        }
+        
+        .status.error {
+            background: #2d1b1b;
+            border: 1px solid #e53e3e;
+            color: #feb2b2;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .copy-btn {
+            background: #38a169;
+        }
+        
+        .copy-btn:hover {
+            background: #48bb78;
+        }
+        
+        .clear-btn {
+            background: #e53e3e;
+        }
+        
+        .clear-btn:hover {
+            background: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎭 Playwright Remote Codegen</h1>
+        <div class="controls">
+            <div class="input-group">
+                <label for="url">Target URL:</label>
+                <input type="url" id="url" value="https://google.co.in" placeholder="Enter URL to record...">
+            </div>
+            <button id="startRecording">Start Recording</button>
+            <button id="stopRecording" disabled>Stop Recording</button>
+            <button id="refreshBrowser" disabled>Refresh Browser</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="browser-panel">
+            <div class="panel-header">🌐 Remote Browser Connection</div>
+            <div class="browser-container" id="browserContainer">
+                <div class="browser-placeholder">
+                    <div class="placeholder-content">
+                        <h3>🎭 Remote Browser Ready</h3>
+                        <p>Click "Start Recording" to launch a remote browser session</p>
+                        <p>The browser will open in the Playwright server container</p>
+                        <div class="connection-status" id="connectionStatus">
+                            <span class="status-dot"></span>
+                            <span>Waiting for connection...</span>
+                        </div>
+                        
+                        <!-- Action Buttons for Browser Interaction -->
+                        <div class="browser-actions" id="browserActions" style="display: none;">
+                            <h4>🎮 Browser Actions</h4>
+                            <div class="action-grid">
+                                <button class="action-btn" onclick="codegen.simulateClick()">🖱️ Click Element</button>
+                                <button class="action-btn" onclick="codegen.simulateType()">⌨️ Type Text</button>
+                                <button class="action-btn" onclick="codegen.simulateScroll()">📜 Scroll Page</button>
+                                <button class="action-btn" onclick="codegen.simulateHover()">👆 Hover Element</button>
+                                <button class="action-btn" onclick="codegen.simulateKeyPress()">🔑 Press Key</button>
+                                <button class="action-btn" onclick="codegen.simulateNavigation()">🧭 Navigate</button>
+                            </div>
+                            <div class="interaction-form" id="interactionForm" style="display: none;">
+                                <input type="text" id="actionInput" placeholder="Enter selector or text...">
+                                <button onclick="codegen.executeAction()">Execute</button>
+                                <button onclick="codegen.cancelAction()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="code-panel">
+            <div class="panel-header">📝 Generated Code</div>
+            <div class="code-container">
+                <div id="status" class="status info">
+                    Ready to start recording. Enter a URL and click "Start Recording".
+                </div>
+                <div class="code-output" id="codeOutput">// Generated Playwright code will appear here
+// 
+// Instructions:
+// 1. Enter the URL you want to record (e.g., https://google.co.in)
+// 2. Click "Start Recording" to begin
+// 3. Interact with the page in the browser panel
+// 4. Your actions will be converted to Playwright code
+// 5. Copy the generated code to use in your tests
+
+import { test, expect } from '@playwright/test';
+
+test('recorded test', async ({ page }) => {
+  // Your recorded actions will appear here
+});</div>
+                <div class="action-buttons">
+                    <button class="copy-btn" id="copyCode">📋 Copy Code</button>
+                    <button class="clear-btn" id="clearCode">🗑️ Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PlaywrightCodegen {
+            constructor() {
+                this.isRecording = false;
+                this.actions = [];
+                this.currentAction = null;
+                this.actionPollingInterval = null;
+                this.lastActionCount = 0;
+                this.setupEventListeners();
+                this.setupBrowserConnection();
+            }
+            
+            setupEventListeners() {
+                document.getElementById('startRecording').addEventListener('click', () => this.startRecording());
+                document.getElementById('stopRecording').addEventListener('click', () => this.stopRecording());
+                document.getElementById('refreshBrowser').addEventListener('click', () => this.refreshBrowser());
+                document.getElementById('copyCode').addEventListener('click', () => this.copyCode());
+                document.getElementById('clearCode').addEventListener('click', () => this.clearCode());
+            }
+            
+            setupBrowserConnection() {
+                // Connect to the remote browser via WebSocket
+                this.connectToBrowser();
+            }
+            
+            async connectToBrowser() {
+                try {
+                    // This will connect to our Playwright server
+                    this.updateStatus('Connecting to remote browser...', 'info');
+                    
+                    // For now, we'll simulate the connection
+                    setTimeout(() => {
+                        this.updateStatus('Connected to remote browser. Ready to record!', 'success');
+                    }, 1000);
+                    
+                } catch (error) {
+                    this.updateStatus(`Connection failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async startRecording() {
+                const url = document.getElementById('url').value;
+                if (!url) {
+                    this.updateStatus('Please enter a URL to record', 'error');
+                    return;
+                }
+                
+                try {
+                    this.updateStatus('Starting recording...', 'info');
+                    
+                    // Call the backend API to start recording
+                    const response = await fetch('/api/start-recording', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ url: url })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.isRecording = true;
+                        this.actions = [];
+                        
+                        // Update UI
+                        document.getElementById('startRecording').disabled = true;
+                        document.getElementById('stopRecording').disabled = false;
+                        document.getElementById('refreshBrowser').disabled = false;
+                        
+                        this.updateStatus(`Recording started for: ${url}`, 'success');
+                        
+                        // Load VNC viewer to show the browser
+                        this.loadVNCViewer();
+                        
+                        // Start generating code
+                        this.generateInitialCode(url);
+                        
+                        // Start polling for actions
+                        this.startActionPolling();
+                        
+                    } else {
+                        this.updateStatus(`Failed to start recording: ${result.message || 'Unknown error'}`, 'error');
+                    }
+                    
+                } catch (error) {
+                    this.updateStatus(`Error starting recording: ${error.message}`, 'error');
+                    console.error('Recording start error:', error);
+                }
+            }
+            
+            async stopRecording() {
+                if (!this.isRecording) return;
+                
+                try {
+                    this.updateStatus('Stopping recording...', 'info');
+                    
+                    // Call the backend API to stop recording
+                    const response = await fetch('/api/stop-recording', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.isRecording = false;
+                        
+                        // Update UI
+                        document.getElementById('startRecording').disabled = false;
+                        document.getElementById('stopRecording').disabled = true;
+                        document.getElementById('refreshBrowser').disabled = true;
+                        
+                        // Stop polling for actions
+                        this.stopActionPolling();
+                        
+                        // Process the returned actions
+                        if (result.actions && result.actions.length > 0) {
+                            this.actions = result.actions;
+                            this.displayGeneratedCode(result.actions);
+                            this.updateStatus(`Recording stopped. Generated ${result.actions.length} actions.`, 'success');
+                        } else {
+                            this.updateStatus('Recording stopped. No actions were recorded.', 'info');
+                        }
+                        
+                        // Restore the placeholder content
+                        this.restorePlaceholder();
+                        
+                    } else {
+                        this.updateStatus(`Failed to stop recording: ${result.message || 'Unknown error'}`, 'error');
+                    }
+                    
+                } catch (error) {
+                    this.updateStatus(`Error stopping recording: ${error.message}`, 'error');
+                    console.error('Recording stop error:', error);
+                }
+            }
+            
+            loadVNCViewer() {
+                const browserContainer = document.getElementById('browserContainer');
+                browserContainer.innerHTML = `
+                    <div class="vnc-container" style="width: 100%; height: 100%; position: relative;">
+                        <iframe 
+                            src="http://localhost:6080/vnc.html?host=localhost&port=6080&autoconnect=true&resize=scale"
+                            class="vnc-viewer"
+                            style="width: 100%; height: 100%; border: none; border-radius: 0 0 8px 8px;"
+                            title="Remote Browser Session">
+                        </iframe>
+                        <div class="vnc-overlay" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 8px 12px; border-radius: 4px; font-size: 12px;">
+                            🔴 Recording in progress...
+                        </div>
+                    </div>
+                `;
+            }
+            
+            restorePlaceholder() {
+                const browserContainer = document.getElementById('browserContainer');
+                browserContainer.innerHTML = `
+                    <div class="browser-placeholder">
+                        <div class="placeholder-content">
+                            <h3>🎭 Remote Browser Ready</h3>
+                            <p>Click "Start Recording" to launch a remote browser session</p>
+                            <p>The browser will open in the Playwright server container</p>
+                            <div class="connection-status" id="connectionStatus">
+                                <span class="status-dot"></span>
+                                <span>Waiting for connection...</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            startActionPolling() {
+                if (this.actionPollingInterval) {
+                    clearInterval(this.actionPollingInterval);
+                }
+                
+                this.actionPollingInterval = setInterval(async () => {
+                    try {
+                        const response = await fetch('/api/get-actions');
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.actions && data.actions.length > this.lastActionCount) {
+                                this.lastActionCount = data.actions.length;
+                                this.displayGeneratedCode(data.actions);
+                                this.updateStatus(`${data.actions.length} actions recorded`, 'success');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error polling for actions:', error);
+                    }
+                }, 1000); // Poll every second
+            }
+            
+            stopActionPolling() {
+                if (this.actionPollingInterval) {
+                    clearInterval(this.actionPollingInterval);
+                    this.actionPollingInterval = null;
+                }
+                this.lastActionCount = 0;
+            }
+            
+            loadUrlInBrowser(url) {
+                // Replace the placeholder with VNC viewer
+                const browserContainer = document.getElementById('browserContainer');
+                browserContainer.innerHTML = `
+                    <iframe 
+                        class="vnc-viewer" 
+                        src="http://localhost:6080/vnc.html?host=localhost&port=6080&autoconnect=true&resize=scale"
+                        title="Remote Browser VNC Viewer">
+                    </iframe>
+                `;
+                
+                // Make API call to start recording on the server
+                fetch('/api/start-recording', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        this.updateConnectionStatus('Browser launched successfully - VNC viewer active', 'connected');
+                        setTimeout(() => {
+                            this.updateConnectionStatus('Recording in progress...', 'recording');
+                        }, 1000);
+                    } else {
+                        this.updateConnectionStatus(`Error: ${data.error}`, 'error');
+                        this.updateStatus(`Failed to start recording: ${data.error}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    this.updateConnectionStatus(`Connection failed: ${error.message}`, 'error');
+                    this.updateStatus(`Network error: ${error.message}`, 'error');
+                });
+                
+                // Update the connection status immediately
+                this.updateConnectionStatus('Launching remote browser...', 'connecting');
+                
+                // Simulate recording browser interactions
+                this.simulateRecording();
+            }
+            
+            displayGeneratedCode(actions) {
+                 const url = document.getElementById('url').value || 'https://example.com';
+                 let code = `import { test, expect } from '@playwright/test';
+
+test('recorded test', async ({ page }) => {
+  // Navigate to ${url}
+  await page.goto('${url}');
+  
+  // Wait for page to load
+  await page.waitForLoadState('networkidle');
+  
+`;
+                 
+                 if (actions && actions.length > 0) {
+                     actions.forEach((action, index) => {
+                         code += `  // Action ${index + 1}: ${action.description || action.type}\n`;
+                         
+                         switch (action.type) {
+                             case 'goto':
+                                 code += `  await page.goto('${action.url || action.data}');\n\n`;
+                                 break;
+                             case 'click':
+                                 code += `  await page.click('${action.selector || action.data}');\n\n`;
+                                 break;
+                             case 'fill':
+                                 code += `  await page.fill('${action.selector}', '${action.value || action.data}');\n\n`;
+                                 break;
+                             case 'press':
+                                 code += `  await page.press('${action.selector}', '${action.key || action.data}');\n\n`;
+                                 break;
+                             case 'hover':
+                                 code += `  await page.hover('${action.selector || action.data}');\n\n`;
+                                 break;
+                             case 'scroll':
+                                 code += `  await page.mouse.wheel(0, ${action.deltaY || 100});\n\n`;
+                                 break;
+                             default:
+                                 code += `  // ${action.type}: ${JSON.stringify(action)}\n\n`;
+                         }
+                     });
+                 }
+                 
+                 code += `});`;
+                 
+                 // Apply syntax highlighting and line numbers
+                 const highlightedCode = this.applySyntaxHighlighting(code);
+                 document.getElementById('codeOutput').innerHTML = highlightedCode;
+             }
+             
+             applySyntaxHighlighting(code) {
+                 const lines = code.split('\n');
+                 let highlightedLines = [];
+                 
+                 lines.forEach((line, index) => {
+                     let highlightedLine = line
+                         // Keywords
+                         .replace(/\b(import|from|test|async|await|const|let|var|function|if|else|for|while|return|try|catch|finally|throw|new|class|extends|export|default)\b/g, '<span class="code-keyword">$1</span>')
+                         // Strings
+                         .replace(/(['"`])((?:\\.|(?!\1)[^\\])*?)\1/g, '<span class="code-string">$1$2$1</span>')
+                         // Comments
+                         .replace(/(\/\/.*$)/g, '<span class="code-comment">$1</span>')
+                         // Function calls
+                         .replace(/\b(\w+)(\()/g, '<span class="code-function">$1</span>$2')
+                         // Properties
+                         .replace(/\.(\w+)/g, '.<span class="code-property">$1</span>')
+                         // Numbers
+                         .replace(/\b(\d+)\b/g, '<span class="code-number">$1</span>');
+                     
+                     highlightedLines.push(`<span class="code-line" data-line="${index + 1}">${highlightedLine}</span>`);
+                 });
+                 
+                 return highlightedLines.join('\n');
+             }
+            
+            // Action simulation methods
+            simulateClick() {
+                this.currentAction = 'click';
+                this.showInteractionForm('Enter CSS selector to click (e.g., button, #myButton, .btn-primary):');
+            }
+            
+            simulateType() {
+                this.currentAction = 'type';
+                this.showInteractionForm('Enter text to type:');
+            }
+            
+            simulateScroll() {
+                this.currentAction = 'scroll';
+                this.addAction('scroll', 'Scroll page', 'Page scrolled');
+            }
+            
+            simulateHover() {
+                this.currentAction = 'hover';
+                this.showInteractionForm('Enter CSS selector to hover (e.g., .menu-item, #tooltip):');
+            }
+            
+            simulateKeyPress() {
+                this.currentAction = 'keypress';
+                this.showInteractionForm('Enter key to press (e.g., Enter, Escape, Tab):');
+            }
+            
+            simulateNavigation() {
+                this.currentAction = 'navigate';
+                this.showInteractionForm('Enter URL to navigate to:');
+            }
+            
+            showInteractionForm(placeholder) {
+                const form = document.getElementById('interactionForm');
+                const input = document.getElementById('actionInput');
+                
+                input.placeholder = placeholder;
+                input.value = '';
+                form.style.display = 'block';
+                input.focus();
+            }
+            
+            executeAction() {
+                const input = document.getElementById('actionInput');
+                const value = input.value.trim();
+                
+                if (!value) {
+                    alert('Please enter a value');
+                    return;
+                }
+                
+                switch(this.currentAction) {
+                    case 'click':
+                        this.addAction('click', `Click element: ${value}`, value);
+                        break;
+                    case 'type':
+                        this.addAction('fill', `Type text: ${value}`, value);
+                        break;
+                    case 'hover':
+                        this.addAction('hover', `Hover element: ${value}`, value);
+                        break;
+                    case 'keypress':
+                        this.addAction('press', `Press key: ${value}`, value);
+                        break;
+                    case 'navigate':
+                        this.addAction('goto', `Navigate to: ${value}`, value);
+                        break;
+                }
+                
+                this.cancelAction();
+            }
+            
+            cancelAction() {
+                document.getElementById('interactionForm').style.display = 'none';
+                this.currentAction = null;
+            }
+            
+            addAction(type, description, data, selector = null) {
+                const action = {
+                    type: type,
+                    description: description,
+                    data: data,
+                    selector: selector,
+                    timestamp: new Date().toISOString()
+                };
+                
+                this.actions.push(action);
+                this.displayGeneratedCode(this.actions);
+                this.updateStatus(`Action recorded: ${description}`, 'success');
+            }
+
+            updateConnectionStatus(message, status) {
+                const statusElement = document.querySelector('#connectionStatus span:last-child');
+                const dotElement = document.querySelector('.status-dot');
+                
+                if (statusElement) {
+                    statusElement.textContent = message;
+                }
+                
+                if (dotElement) {
+                    dotElement.className = `status-dot ${status}`;
+                }
+            }
+            
+            refreshBrowser() {
+                if (this.isRecording) {
+                    this.updateConnectionStatus('Refreshing browser...', 'connecting');
+                    setTimeout(() => {
+                        this.updateConnectionStatus('Recording in progress...', 'recording');
+                    }, 1000);
+                }
+            }
+            
+            generateInitialCode(url) {
+                const code = `import { test, expect } from '@playwright/test';
+
+test('recorded test', async ({ page }) => {
+  // Navigate to ${url}
+  await page.goto('${url}');
+  
+  // Wait for page to load
+  await page.waitForLoadState('networkidle');
+  
+  // Recorded actions will appear below:
+  
+});`;
+                
+                document.getElementById('codeOutput').textContent = code;
+            }
+            
+            simulateRecording() {
+                // Real recording is handled by the backend API
+                // This method is kept for compatibility but no longer generates mock data
+                return;
+            }
+            
+            updateStatus(message, type) {
+                const status = document.getElementById('status');
+                status.textContent = message;
+                status.className = `status ${type}`;
+            }
+            
+            copyCode() {
+                const code = document.getElementById('codeOutput').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    this.updateStatus('Code copied to clipboard!', 'success');
+                    setTimeout(() => {
+                        this.updateStatus('Ready for recording', 'info');
+                    }, 2000);
+                });
+            }
+            
+            clearCode() {
+                this.actions = [];
+                const url = document.getElementById('url').value || 'https://example.com';
+                this.generateInitialCode(url);
+                this.updateStatus('Code cleared', 'info');
+            }
+        }
+        
+        // Initialize the codegen when page loads
+        let codegen;
+        document.addEventListener('DOMContentLoaded', () => {
+            codegen = new PlaywrightCodegen();
+        });
+    </script>
+</body>
+</html>

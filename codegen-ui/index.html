@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playwright Codegen Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status.idle {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .status.recording {
+            background: #fed7d7;
+            color: #c53030;
+            border: 2px solid #feb2b2;
+            animation: pulse 2s infinite;
+        }
+
+        .status.processing {
+            background: #fef5e7;
+            color: #d69e2e;
+            border: 2px solid #f6e05e;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .actions-container {
+            grid-column: 1 / -1;
+        }
+
+        .actions-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f7fafc;
+        }
+
+        .action-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .action-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .action-type {
+            font-weight: 600;
+            color: #667eea;
+            text-transform: capitalize;
+        }
+
+        .action-time {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .action-details {
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .code-container {
+            grid-column: 1 / -1;
+        }
+
+        .code-output {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .sessions-list {
+            margin-top: 20px;
+        }
+
+        .session-item {
+            background: #f7fafc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .session-info h4 {
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .session-info p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .connection-status.connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .connection-status.disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">
+        <span class="loading"></span> Connecting...
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Playwright Codegen Studio</h1>
+            <p>Record browser interactions and generate test code in real-time</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Recording Control Panel -->
+            <div class="card">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Recording Control
+                </h2>
+                
+                <div class="status idle" id="recordingStatus">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Ready to record
+                </div>
+
+                <div class="form-group">
+                    <label for="urlInput">Target URL</label>
+                    <input type="url" id="urlInput" placeholder="https://example.com" value="https://google.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="languageSelect">Code Language</label>
+                    <select id="languageSelect">
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="csharp">C#</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="headlessMode"> Headless Mode
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="recordVideo" checked> Record Video
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" id="startRecordingBtn">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3" fill="red"/>
+                        </svg>
+                        Start Recording
+                    </button>
+                    <button class="btn btn-danger" id="stopRecordingBtn" disabled>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12"/>
+                        </svg>
+                        Stop Recording
+                    </button>
+                </div>
+            </div>
+
+            <!-- Code Generation Panel -->
+            <div class="card">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <polyline points="16,18 22,12 16,6"/>
+                        <polyline points="8,6 2,12 8,18"/>
+                    </svg>
+                    Code Generation
+                </h2>
+
+                <div class="form-group">
+                    <label for="sessionSelect">Select Session</label>
+                    <select id="sessionSelect">
+                        <option value="">No sessions available</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn btn-success" id="generateCodeBtn" disabled>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10,9 9,9 8,9"/>
+                        </svg>
+                        Generate Code
+                    </button>
+                    <button class="btn" id="exportCodeBtn" disabled>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+
+                <div class="sessions-list" id="sessionsList">
+                    <h3>Active Sessions</h3>
+                    <div class="empty-state" id="emptySessionsState">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <p>No recording sessions yet. Start recording to see sessions here.</p>
+                    </div>
+                    <div id="sessionsContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Display -->
+        <div class="card actions-container">
+            <h2>
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M9 12l2 2 4-4"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                Recorded Actions
+                <span id="actionCount" style="background: #667eea; color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; margin-left: auto;">0</span>
+            </h2>
+            <div class="actions-list" id="actionsList">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4"/>
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    <p>No actions recorded yet. Start a recording session to see actions here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generated Code Display -->
+        <div class="card code-container">
+            <h2>
+                <svg class="icon" viewBox="0 0 24 24">
+                    <polyline points="16,18 22,12 16,6"/>
+                    <polyline points="8,6 2,12 8,18"/>
+                </svg>
+                Generated Code
+            </h2>
+            <div class="code-output" id="codeOutput">// Generated code will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        class PlaywrightCodegenUI {
+            constructor() {
+                this.ws = null;
+                this.currentSessionId = null;
+                this.sessions = new Map();
+                this.actions = [];
+                this.isRecording = false;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.connectWebSocket();
+                this.loadSessions();
+            }
+
+            initializeElements() {
+                this.elements = {
+                    connectionStatus: document.getElementById('connectionStatus'),
+                    recordingStatus: document.getElementById('recordingStatus'),
+                    urlInput: document.getElementById('urlInput'),
+                    languageSelect: document.getElementById('languageSelect'),
+                    headlessMode: document.getElementById('headlessMode'),
+                    recordVideo: document.getElementById('recordVideo'),
+                    startRecordingBtn: document.getElementById('startRecordingBtn'),
+                    stopRecordingBtn: document.getElementById('stopRecordingBtn'),
+                    sessionSelect: document.getElementById('sessionSelect'),
+                    generateCodeBtn: document.getElementById('generateCodeBtn'),
+                    exportCodeBtn: document.getElementById('exportCodeBtn'),
+                    sessionsList: document.getElementById('sessionsList'),
+                    emptySessionsState: document.getElementById('emptySessionsState'),
+                    sessionsContainer: document.getElementById('sessionsContainer'),
+                    actionsList: document.getElementById('actionsList'),
+                    actionCount: document.getElementById('actionCount'),
+                    codeOutput: document.getElementById('codeOutput')
+                };
+            }
+
+            setupEventListeners() {
+                this.elements.startRecordingBtn.addEventListener('click', () => this.startRecording());
+                this.elements.stopRecordingBtn.addEventListener('click', () => this.stopRecording());
+                this.elements.generateCodeBtn.addEventListener('click', () => this.generateCode());
+                this.elements.exportCodeBtn.addEventListener('click', () => this.exportCode());
+                this.elements.sessionSelect.addEventListener('change', (e) => this.selectSession(e.target.value));
+            }
+
+            connectWebSocket() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${protocol}//${window.location.hostname}:3002`;
+                
+                this.ws = new WebSocket(wsUrl);
+                
+                this.ws.onopen = () => {
+                    console.log('WebSocket connected');
+                    this.updateConnectionStatus(true);
+                };
+                
+                this.ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    this.handleWebSocketMessage(data);
+                };
+                
+                this.ws.onclose = () => {
+                    console.log('WebSocket disconnected');
+                    this.updateConnectionStatus(false);
+                    // Attempt to reconnect after 3 seconds
+                    setTimeout(() => this.connectWebSocket(), 3000);
+                };
+                
+                this.ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    this.updateConnectionStatus(false);
+                };
+            }
+
+            updateConnectionStatus(connected) {
+                const status = this.elements.connectionStatus;
+                if (connected) {
+                    status.className = 'connection-status connected';
+                    status.innerHTML = '🟢 Connected';
+                } else {
+                    status.className = 'connection-status disconnected';
+                    status.innerHTML = '🔴 Disconnected';
+                }
+            }
+
+            handleWebSocketMessage(data) {
+                switch (data.type) {
+                    case 'session_started':
+                        this.handleSessionStarted(data);
+                        break;
+                    case 'session_stopped':
+                        this.handleSessionStopped(data);
+                        break;
+                    case 'action_recorded':
+                        this.handleActionRecorded(data);
+                        break;
+                    case 'sessions_update':
+                        this.handleSessionsUpdate(data);
+                        break;
+                    case 'error':
+                        this.showError(data.error);
+                        break;
+                }
+            }
+
+            async startRecording() {
+                const url = this.elements.urlInput.value.trim();
+                if (!url) {
+                    alert('Please enter a URL');
+                    return;
+                }
+
+                const options = {
+                    headless: this.elements.headlessMode.checked,
+                    recordVideo: this.elements.recordVideo.checked,
+                    language: this.elements.languageSelect.value
+                };
+
+                try {
+                    this.setRecordingState(true);
+                    
+                    const response = await fetch('/api/recording/start', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ url, options })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.currentSessionId = result.sessionId;
+                        this.actions = [];
+                        this.updateActionsDisplay();
+                        this.showSuccess('Recording started successfully!');
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    this.setRecordingState(false);
+                    this.showError('Failed to start recording: ' + error.message);
+                }
+            }
+
+            async stopRecording() {
+                if (!this.currentSessionId) return;
+
+                try {
+                    const response = await fetch('/api/recording/stop', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sessionId: this.currentSessionId })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.setRecordingState(false);
+                        this.showSuccess('Recording stopped successfully!');
+                        this.loadSessions();
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to stop recording: ' + error.message);
+                }
+            }
+
+            async generateCode() {
+                const sessionId = this.elements.sessionSelect.value;
+                if (!sessionId) return;
+
+                const language = this.elements.languageSelect.value;
+
+                try {
+                    this.elements.generateCodeBtn.disabled = true;
+                    this.elements.generateCodeBtn.innerHTML = '<span class="loading"></span> Generating...';
+
+                    const response = await fetch(`/api/recording/${sessionId}/generate`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.elements.codeOutput.textContent = result.code;
+                        this.elements.exportCodeBtn.disabled = false;
+                        this.showSuccess('Code generated successfully!');
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to generate code: ' + error.message);
+                } finally {
+                    this.elements.generateCodeBtn.disabled = false;
+                    this.elements.generateCodeBtn.innerHTML = `
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10,9 9,9 8,9"/>
+                        </svg>
+                        Generate Code
+                    `;
+                }
+            }
+
+            async exportCode() {
+                const sessionId = this.elements.sessionSelect.value;
+                if (!sessionId) return;
+
+                const language = this.elements.languageSelect.value;
+                const filename = `test_${sessionId}_${Date.now()}`;
+
+                try {
+                    const response = await fetch(`/api/recording/${sessionId}/export`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, filename })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.showSuccess(`Code exported to: ${result.filename}`);
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to export code: ' + error.message);
+                }
+            }
+
+            async loadSessions() {
+                try {
+                    const response = await fetch('/api/sessions');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.updateSessionsDisplay(result.sessions);
+                    }
+                } catch (error) {
+                    console.error('Failed to load sessions:', error);
+                }
+            }
+
+            setRecordingState(recording) {
+                this.isRecording = recording;
+                
+                if (recording) {
+                    this.elements.recordingStatus.className = 'status recording';
+                    this.elements.recordingStatus.innerHTML = `
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3" fill="red"/>
+                        </svg>
+                        Recording in progress...
+                    `;
+                    this.elements.startRecordingBtn.disabled = true;
+                    this.elements.stopRecordingBtn.disabled = false;
+                } else {
+                    this.elements.recordingStatus.className = 'status idle';
+                    this.elements.recordingStatus.innerHTML = `
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        Ready to record
+                    `;
+                    this.elements.startRecordingBtn.disabled = false;
+                    this.elements.stopRecordingBtn.disabled = true;
+                    this.currentSessionId = null;
+                }
+            }
+
+            handleSessionStarted(data) {
+                this.sessions.set(data.sessionId, data);
+                this.updateSessionsDisplay(Array.from(this.sessions.values()));
+            }
+
+            handleSessionStopped(data) {
+                const session = this.sessions.get(data.sessionId);
+                if (session) {
+                    session.endTime = data.endTime;
+                    session.status = 'completed';
+                    this.updateSessionsDisplay(Array.from(this.sessions.values()));
+                }
+            }
+
+            handleActionRecorded(data) {
+                if (data.sessionId === this.currentSessionId) {
+                    this.actions.push(data.action);
+                    this.updateActionsDisplay();
+                }
+            }
+
+            handleSessionsUpdate(data) {
+                this.sessions.clear();
+                data.sessions.forEach(session => {
+                    this.sessions.set(session.id, session);
+                });
+                this.updateSessionsDisplay(data.sessions);
+            }
+
+            updateSessionsDisplay(sessions) {
+                const container = this.elements.sessionsContainer;
+                const emptyState = this.elements.emptySessionsState;
+                const select = this.elements.sessionSelect;
+                
+                if (sessions.length === 0) {
+                    emptyState.style.display = 'block';
+                    container.innerHTML = '';
+                    select.innerHTML = '<option value="">No sessions available</option>';
+                    this.elements.generateCodeBtn.disabled = true;
+                    return;
+                }
+                
+                emptyState.style.display = 'none';
+                
+                // Update sessions list
+                container.innerHTML = sessions.map(session => `
+                    <div class="session-item">
+                        <div class="session-info">
+                            <h4>Session ${session.id.split('_')[1]}</h4>
+                            <p>${session.url} • ${session.actionCount || 0} actions • ${session.status || 'active'}</p>
+                            <p>Started: ${new Date(session.startTime).toLocaleString()}</p>
+                        </div>
+                        <div class="session-actions">
+                            <button class="btn" onclick="ui.selectSession('${session.id}')">Select</button>
+                            <button class="btn btn-danger" onclick="ui.deleteSession('${session.id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Update select dropdown
+                select.innerHTML = '<option value="">Select a session</option>' + 
+                    sessions.map(session => 
+                        `<option value="${session.id}">Session ${session.id.split('_')[1]} (${session.actionCount || 0} actions)</option>`
+                    ).join('');
+            }
+
+            selectSession(sessionId) {
+                this.elements.sessionSelect.value = sessionId;
+                this.elements.generateCodeBtn.disabled = !sessionId;
+                
+                if (sessionId) {
+                    this.loadSessionActions(sessionId);
+                }
+            }
+
+            async loadSessionActions(sessionId) {
+                try {
+                    const response = await fetch(`/api/recording/${sessionId}/actions`);
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.actions = result.actions;
+                        this.updateActionsDisplay();
+                    }
+                } catch (error) {
+                    console.error('Failed to load session actions:', error);
+                }
+            }
+
+            async deleteSession(sessionId) {
+                if (!confirm('Are you sure you want to delete this session?')) return;
+                
+                try {
+                    const response = await fetch(`/api/sessions/${sessionId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.sessions.delete(sessionId);
+                        this.updateSessionsDisplay(Array.from(this.sessions.values()));
+                        this.showSuccess('Session deleted successfully!');
+                    }
+                } catch (error) {
+                    this.showError('Failed to delete session: ' + error.message);
+                }
+            }
+
+            updateActionsDisplay() {
+                const container = this.elements.actionsList;
+                const counter = this.elements.actionCount;
+                
+                counter.textContent = this.actions.length;
+                
+                if (this.actions.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 12l2 2 4-4"/>
+                                <circle cx="12" cy="12" r="10"/>
+                            </svg>
+                            <p>No actions recorded yet. Start a recording session to see actions here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = this.actions.map(action => `
+                    <div class="action-item">
+                        <div class="action-header">
+                            <span class="action-type">${action.type}</span>
+                            <span class="action-time">${new Date(action.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="action-details">
+                            ${this.formatActionDetails(action)}
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Auto-scroll to bottom
+                container.scrollTop = container.scrollHeight;
+            }
+
+            formatActionDetails(action) {
+                switch (action.type) {
+                    case 'click':
+                        return `Clicked on: ${action.selector || action.element}`;
+                    case 'fill':
+                        return `Filled "${action.value}" into: ${action.selector || action.element}`;
+                    case 'navigate':
+                        return `Navigated to: ${action.url}`;
+                    case 'select':
+                        return `Selected "${action.value}" from: ${action.selector || action.element}`;
+                    default:
+                        return JSON.stringify(action, null, 2);
+                }
+            }
+
+            showSuccess(message) {
+                this.showNotification(message, 'success');
+            }
+
+            showError(message) {
+                this.showNotification(message, 'error');
+            }
+
+            showNotification(message, type) {
+                // Simple notification - you could enhance this with a proper notification system
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 70px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: 600;
+                    z-index: 1001;
+                    max-width: 300px;
+                    word-wrap: break-word;
+                    ${type === 'success' ? 'background: #48bb78;' : 'background: #f56565;'}
+                `;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }
+        }
+
+        // Initialize the UI
+        const ui = new PlaywrightCodegenUI();
+        
+        // Make ui globally available for onclick handlers
+        window.ui = ui;
+    </script>
+</body>
+</html>
